@@ -1,0 +1,490 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>拿到陌生的 Android 源码后，应该从哪里开始看？ | HeJiajunの隠れ家</title>
+    <meta name="author" content="HeJiajun" />
+
+    <meta name="keywords" content="Android,Android Studio,读源码" />
+    <link rel="canonical" href="https://hejiajun111.github.io/%E5%BC%80%E5%8F%91%E7%AC%94%E8%AE%B0/android-project-first-read/" />
+    <meta name="description" content="先选一个具体操作，例如「点击发送后，程序从哪里读取服务器地址？」。从界面定位回调，沿调用追到配置读取和实际发送，再用断点或日志验证。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="拿到陌生的 Android 源码后，应该从哪里开始看？">
+<meta property="og:url" content="https://hejiajun111.github.io/%E5%BC%80%E5%8F%91%E7%AC%94%E8%AE%B0/android-project-first-read/">
+<meta property="og:site_name" content="HeJiajunの隠れ家">
+<meta property="og:description" content="先选一个具体操作，例如「点击发送后，程序从哪里读取服务器地址？」。从界面定位回调，沿调用追到配置读取和实际发送，再用断点或日志验证。">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://hejiajun111.github.io/images/avatar.gif">
+<meta property="article:published_time" content="2026-12-08T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-09T14:13:40.383Z">
+<meta property="article:author" content="HeJiajun">
+<meta property="article:tag" content="Android">
+<meta property="article:tag" content="Android Studio">
+<meta property="article:tag" content="读源码">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://hejiajun111.github.io/images/avatar.gif">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    />
+    <link rel="icon" href="/images/071ed84ad1e1489e920c9127c23551cd.gif" />
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.4.38/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+
+
+
+
+
+
+
+
+<script src="/js/lib/stars.js"></script>
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<meta name="generator" content="Hexo 8.1.2"><style>mjx-container[jax="SVG"] {
+  direction: ltr;
+}
+
+mjx-container[jax="SVG"] > svg {
+  overflow: visible;
+}
+
+mjx-container[jax="SVG"][display="true"] {
+  display: block;
+  text-align: center;
+  margin: 1em 0;
+}
+
+mjx-container[jax="SVG"][justify="left"] {
+  text-align: left;
+}
+
+mjx-container[jax="SVG"][justify="right"] {
+  text-align: right;
+}
+
+g[data-mml-node="merror"] > g {
+  fill: red;
+  stroke: red;
+}
+
+g[data-mml-node="merror"] > rect[data-background] {
+  fill: yellow;
+  stroke: none;
+}
+
+g[data-mml-node="mtable"] > line[data-line] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node="mtable"] > rect[data-frame] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node="mtable"] > .mjx-dashed {
+  stroke-dasharray: 140;
+}
+
+g[data-mml-node="mtable"] > .mjx-dotted {
+  stroke-linecap: round;
+  stroke-dasharray: 0,140;
+}
+
+g[data-mml-node="mtable"] > svg {
+  overflow: visible;
+}
+
+[jax="SVG"] mjx-tool {
+  display: inline-block;
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+[jax="SVG"] mjx-tool > mjx-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+mjx-tool > mjx-tip {
+  display: inline-block;
+  padding: .2em;
+  border: 1px solid #888;
+  font-size: 70%;
+  background-color: #F8F8F8;
+  color: black;
+  box-shadow: 2px 2px 5px #AAAAAA;
+}
+
+g[data-mml-node="maction"][data-toggle] {
+  cursor: pointer;
+}
+
+mjx-status {
+  display: block;
+  position: fixed;
+  left: 1em;
+  bottom: 1em;
+  min-width: 25%;
+  padding: .2em .4em;
+  border: 1px solid #888;
+  font-size: 90%;
+  background-color: #F8F8F8;
+  color: black;
+}
+
+foreignObject[data-mjx-xml] {
+  font-family: initial;
+  line-height: normal;
+  overflow: visible;
+}
+
+.MathJax path {
+  stroke-width: 3;
+}
+
+mjx-container[display="true"] {
+  overflow: auto hidden;
+}
+
+mjx-container[display="true"] + br {
+  display: none;
+}
+</style></head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>海内存知己,天涯若比邻</h2>
+                    <p>让我们重回正轨...</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>HEJIAJUNの隠れ家</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;HEJIAJUNの隠れ家</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+<div class="article" data-category="开发笔记" style="--tx-post-bg:#fffdfa;--tx-post-text:#1e3e3f;--tx-cat-bg:#eef2f7;--tx-cat-text:#4f6370">
+    <div>
+        <h1>拿到陌生的 Android 源码后，应该从哪里开始看？</h1>
+    </div>
+    <div class="info">
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/12/9
+        </span>
+        
+        
+        <span class="category">
+            <a href="/categories/%E5%BC%80%E5%8F%91%E7%AC%94%E8%AE%B0/" style="color:#4f6370">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                开发笔记
+            </a>
+        </span>
+        
+        
+        <span class="tags">
+            <span class="icon">
+                <i class="fa-solid fa-tags fa-fw"></i>
+            </span>
+            
+            
+            <span class="tag">
+                <a href="/tags/Android/" style="color:#4f6370">
+                    Android
+                </a>
+            </span>
+            
+            
+            <span class="tag">
+                <a href="/tags/Android-Studio/" style="color:#4f6370">
+                    Android Studio
+                </a>
+            </span>
+            
+            
+            <span class="tag">
+                <a href="/tags/%E8%AF%BB%E6%BA%90%E7%A0%81/" style="color:#4f6370">
+                    读源码
+                </a>
+            </span>
+            
+        </span>
+        
+    </div>
+    
+    <div class="content" v-pre>
+        <p>先选一个具体操作，例如「点击发送后，程序从哪里读取服务器地址？」。从界面定位回调，沿调用追到配置读取和实际发送，再用断点或日志验证。</p>
+<span id="more"></span>
+
+<h2 id="1-构建与设备排查"><a href="#1-构建与设备排查" class="headerlink" title="1. 构建与设备排查"></a>1. 构建与设备排查</h2><table>
+<thead>
+<tr>
+<th>遇到的问题</th>
+<th>从哪里查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Gradle 同步或构建失败</td>
+<td>打开 <strong>Build</strong>，先看第一条具体错误。Gradle 组织构建任务，AGP 提供 Android 编译和打包能力。项目使用的 Gradle 版本见 <code>gradle/wrapper/gradle-wrapper.properties</code></td>
+</tr>
+<tr>
+<td>Gradle 提示 JDK 无效或版本不匹配</td>
+<td>检查 Android Studio 的 <strong>Gradle JDK</strong>。JDK 用于运行 Gradle，版本要与项目的 Gradle 和 AGP 兼容</td>
+</tr>
+<tr>
+<td>找不到 Android SDK 或编译平台</td>
+<td>检查 SDK Manager 和 <code>local.properties</code> 中的 <code>sdk.dir</code>，确认已安装模块 <code>compileSdk</code> 对应的平台</td>
+</tr>
+<tr>
+<td>Android Studio 未识别真机</td>
+<td>运行 <code>adb devices -l</code>。显示 <code>device</code> 表示 ADB 已连通，显示 <code>unauthorized</code> 时在设备上确认 USB 调试授权</td>
+</tr>
+</tbody></table>
+<p>构建或真机调试受阻时，仍可先用 Manifest、资源 ID 和代码引用做静态追踪。</p>
+<h2 id="2-目录速查"><a href="#2-目录速查" class="headerlink" title="2. 目录速查"></a>2. 目录速查</h2><p><strong>Android</strong> 视图按模块和文件类型分组。要确认文件在磁盘上的路径，切到 <strong>Project</strong> 视图。</p>
+<table>
+<thead>
+<tr>
+<th>要找的内容</th>
+<th>位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>项目模块</td>
+<td>根目录的 <code>settings.gradle</code> 或 <code>settings.gradle.kts</code>。从声明的模块中定位应用模块</td>
+</tr>
+<tr>
+<td>构建配置与依赖</td>
+<td>根目录和模块的 <code>build.gradle</code> 或 <code>build.gradle.kts</code>。依赖见 <code>dependencies</code> 和 IDE 的 <strong>External Libraries</strong></td>
+</tr>
+<tr>
+<td>业务源码</td>
+<td>应用模块的 <code>src/main/java/</code> 或 <code>src/main/kotlin/</code></td>
+</tr>
+<tr>
+<td>布局、文案、图标</td>
+<td><code>src/main/res/layout/</code>、<code>res/values/</code>、<code>res/drawable/</code></td>
+</tr>
+<tr>
+<td>应用入口与组件声明</td>
+<td>应用模块的 <code>src/main/AndroidManifest.xml</code></td>
+</tr>
+<tr>
+<td>可暂时跳过的目录</td>
+<td><code>.idea/</code> 是 IDE 配置，<code>.gradle/</code> 保存构建状态，<code>build/</code> 存放生成文件和构建产物</td>
+</tr>
+</tbody></table>
+<h2 id="3-从-Manifest-找启动页"><a href="#3-从-Manifest-找启动页" class="headerlink" title="3. 从 Manifest 找启动页"></a>3. 从 Manifest 找启动页</h2><ol>
+<li>在 <code>AndroidManifest.xml</code> 中找同时声明 <code>android.intent.action.MAIN</code> 和 <code>android.intent.category.LAUNCHER</code> 的组件。若为 <code>activity-alias</code>，通过 <code>targetActivity</code> 找到实际 Activity。有多份 Manifest 时，看当前构建变体的 <strong>Merged Manifest</strong>。</li>
+<li>打开入口 Activity 的 <code>onCreate()</code>，查看加载了哪个布局或 Fragment，以及在哪里注册点击事件。</li>
+<li>在使用 View Binding 的工程中，可从 <code>ActivityMainBinding</code> 反查 <code>activity_main.xml</code>。例如 <code>binding.tvSystemTime</code> 对应布局中的控件，Activity 或 Fragment 可以观察 ViewModel 提供的状态，并据此更新界面。</li>
+</ol>
+<h2 id="4-从按钮追到实际业务函数"><a href="#4-从按钮追到实际业务函数" class="headerlink" title="4. 从按钮追到实际业务函数"></a>4. 从按钮追到实际业务函数</h2><ol>
+<li><strong>全局搜索按钮文案。</strong> 从 <code>strings.xml</code> 找到字符串资源，再找布局里的 <code>@string/...</code> 和对应控件 ID。</li>
+<li><strong>用 Find Usages 找点击回调。</strong> 检查 <code>setOnClickListener</code> 或集中处理的 <code>onClick()</code>。用 <strong>Go to Declaration</strong> 进入下一层方法。若回调切换了 Fragment，就到目标页面继续追。若发布了 EventBus 事件，就查找对应的订阅方法。</li>
+<li><strong>追踪数据和配置。</strong> 记录回调收到的文件、路径或任务参数。进入后台任务后，找到配置读取点和实际执行 I/O 的方法。</li>
+<li><strong>用断点和 Logcat 核对。</strong> 用 Debug 运行可调试构建，在点击回调和任务入口打断点，查看调用栈、参数和配置。异步操作可在执行入口或结果回调处补断点。Logcat 先选设备，再按应用包名或日志标签过滤。看到 <code>onViewCreated</code> 时，可以确认页面的视图已创建，并用日志中的类名反查源码。</li>
+</ol>
+<h2 id="5-示例-·-核对扫描文件的发送地址"><a href="#5-示例-·-核对扫描文件的发送地址" class="headerlink" title="5. 示例 · 核对扫描文件的发送地址"></a>5. 示例 · 核对扫描文件的发送地址</h2><table>
+<thead>
+<tr>
+<th>传输方式</th>
+<th>记录的配置项</th>
+<th>从代码查哪里</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FTP</td>
+<td>主机、端口、上传目录</td>
+<td>配置读取、远端路径拼接、实际上传方法</td>
+</tr>
+<tr>
+<td>SMB</td>
+<td>主机、共享名、共享内目录</td>
+<td>共享路径拼接、文件写入方法</td>
+</tr>
+<tr>
+<td>邮件</td>
+<td>SMTP 主机和端口、发件地址、收件地址</td>
+<td>配置读取、附件组装、发送方法及结果</td>
+</tr>
+</tbody></table>
+<p>记录发送入口、配置读取点和实际传输方法。分别核对源码默认值与设备当前配置，用一次测试发送验证目标端是否收到文件。</p>
+<h3 id="参考文档"><a href="#参考文档" class="headerlink" title="参考文档"></a>参考文档</h3><ul>
+<li>项目与构建。<a target="_blank" rel="noopener" href="https://developer.android.com/studio/projects/">项目结构</a> · <a target="_blank" rel="noopener" href="https://developer.android.com/build">配置构建</a> · <a target="_blank" rel="noopener" href="https://developer.android.com/build/jdks">Gradle JDK</a></li>
+<li>启动入口与界面。<a target="_blank" rel="noopener" href="https://developer.android.com/guide/components/intents-filters">Intent 过滤器</a> · <a target="_blank" rel="noopener" href="https://developer.android.com/build/manage-manifests">Merged Manifest</a> · <a target="_blank" rel="noopener" href="https://developer.android.com/topic/libraries/view-binding">View Binding</a> · <a target="_blank" rel="noopener" href="https://developer.android.com/topic/libraries/architecture/viewmodel">ViewModel</a></li>
+<li>设备与调试。<a target="_blank" rel="noopener" href="https://developer.android.com/tools/adb">ADB</a> · <a target="_blank" rel="noopener" href="https://developer.android.com/studio/debug/logcat">Logcat</a> · <a target="_blank" rel="noopener" href="https://developer.android.com/studio/debug">调试应用</a></li>
+</ul>
+
+    </div>
+    
+    
+    
+    
+    
+    
+    
+</div>
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy; 2026 Made by
+            <a target="_blank" rel="noopener" href="https://github.com/dinhkarate">dinhkarate</a>
+            from <a target="_blank" rel="noopener" href="https://thatnghiep.dev">thatnghiep.dev</a>
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a> |
+            <a target="_blank" rel="noopener" href="https://github.com/thatnghiep-dev/hexo-theme-loststar">LostStar Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    
+
+
+
+
+    
+</body>
+</html>

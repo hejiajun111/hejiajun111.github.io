@@ -1,0 +1,446 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>文件是怎样通过网络传输的？四种常见协议的区别 | HeJiajunの隠れ家</title>
+    <meta name="author" content="HeJiajun" />
+
+    <meta name="keywords" content="FTP,SMB,SMTP,HTTP" />
+    <link rel="canonical" href="https://hejiajun111.github.io/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/file-transfer-protocols/" />
+    <meta name="description" content="同一个扫描文件，用 FTP 会在数据连接里发送字节，用 SMB 会发出远程文件写入请求，用 SMTP 会打包进邮件，用 HTTP 会放进请求体。排查时先确认连接的服务，再确认字节到了哪一步。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="文件是怎样通过网络传输的？四种常见协议的区别">
+<meta property="og:url" content="https://hejiajun111.github.io/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/file-transfer-protocols/">
+<meta property="og:site_name" content="HeJiajunの隠れ家">
+<meta property="og:description" content="同一个扫描文件，用 FTP 会在数据连接里发送字节，用 SMB 会发出远程文件写入请求，用 SMTP 会打包进邮件，用 HTTP 会放进请求体。排查时先确认连接的服务，再确认字节到了哪一步。">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://hejiajun111.github.io/images/avatar.gif">
+<meta property="article:published_time" content="2026-12-08T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-09T14:18:18.709Z">
+<meta property="article:author" content="HeJiajun">
+<meta property="article:tag" content="FTP">
+<meta property="article:tag" content="HTTP">
+<meta property="article:tag" content="SMB">
+<meta property="article:tag" content="SMTP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://hejiajun111.github.io/images/avatar.gif">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    />
+    <link rel="icon" href="/images/071ed84ad1e1489e920c9127c23551cd.gif" />
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.4.38/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+
+
+
+
+
+
+
+
+<script src="/js/lib/stars.js"></script>
+
+<link rel="stylesheet" href="/css/main.css" />
+
+<meta name="generator" content="Hexo 8.1.2"><style>mjx-container[jax="SVG"] {
+  direction: ltr;
+}
+
+mjx-container[jax="SVG"] > svg {
+  overflow: visible;
+}
+
+mjx-container[jax="SVG"][display="true"] {
+  display: block;
+  text-align: center;
+  margin: 1em 0;
+}
+
+mjx-container[jax="SVG"][justify="left"] {
+  text-align: left;
+}
+
+mjx-container[jax="SVG"][justify="right"] {
+  text-align: right;
+}
+
+g[data-mml-node="merror"] > g {
+  fill: red;
+  stroke: red;
+}
+
+g[data-mml-node="merror"] > rect[data-background] {
+  fill: yellow;
+  stroke: none;
+}
+
+g[data-mml-node="mtable"] > line[data-line] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node="mtable"] > rect[data-frame] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node="mtable"] > .mjx-dashed {
+  stroke-dasharray: 140;
+}
+
+g[data-mml-node="mtable"] > .mjx-dotted {
+  stroke-linecap: round;
+  stroke-dasharray: 0,140;
+}
+
+g[data-mml-node="mtable"] > svg {
+  overflow: visible;
+}
+
+[jax="SVG"] mjx-tool {
+  display: inline-block;
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+[jax="SVG"] mjx-tool > mjx-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+mjx-tool > mjx-tip {
+  display: inline-block;
+  padding: .2em;
+  border: 1px solid #888;
+  font-size: 70%;
+  background-color: #F8F8F8;
+  color: black;
+  box-shadow: 2px 2px 5px #AAAAAA;
+}
+
+g[data-mml-node="maction"][data-toggle] {
+  cursor: pointer;
+}
+
+mjx-status {
+  display: block;
+  position: fixed;
+  left: 1em;
+  bottom: 1em;
+  min-width: 25%;
+  padding: .2em .4em;
+  border: 1px solid #888;
+  font-size: 90%;
+  background-color: #F8F8F8;
+  color: black;
+}
+
+foreignObject[data-mjx-xml] {
+  font-family: initial;
+  line-height: normal;
+  overflow: visible;
+}
+
+.MathJax path {
+  stroke-width: 3;
+}
+
+mjx-container[display="true"] {
+  overflow: auto hidden;
+}
+
+mjx-container[display="true"] + br {
+  display: none;
+}
+</style></head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>海内存知己,天涯若比邻</h2>
+                    <p>让我们重回正轨...</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>HEJIAJUNの隠れ家</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;HEJIAJUNの隠れ家</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+            
+<div class="article" data-category="计算机网络" style="--tx-post-bg:#fffdfa;--tx-post-text:#1e3e3f;--tx-cat-bg:#eef2f7;--tx-cat-text:#4f6370">
+    <div>
+        <h1>文件是怎样通过网络传输的？四种常见协议的区别</h1>
+    </div>
+    <div class="info">
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/12/9
+        </span>
+        
+        
+        <span class="category">
+            <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="color:#4f6370">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                计算机网络
+            </a>
+        </span>
+        
+        
+        <span class="tags">
+            <span class="icon">
+                <i class="fa-solid fa-tags fa-fw"></i>
+            </span>
+            
+            
+            <span class="tag">
+                <a href="/tags/FTP/" style="color:#4f6370">
+                    FTP
+                </a>
+            </span>
+            
+            
+            <span class="tag">
+                <a href="/tags/SMB/" style="color:#4f6370">
+                    SMB
+                </a>
+            </span>
+            
+            
+            <span class="tag">
+                <a href="/tags/SMTP/" style="color:#4f6370">
+                    SMTP
+                </a>
+            </span>
+            
+            
+            <span class="tag">
+                <a href="/tags/HTTP/" style="color:#4f6370">
+                    HTTP
+                </a>
+            </span>
+            
+        </span>
+        
+    </div>
+    
+    <div class="content" v-pre>
+        <p>同一个扫描文件，用 FTP 会在数据连接里发送字节，用 SMB 会发出远程文件写入请求，用 SMTP 会打包进邮件，用 HTTP 会放进请求体。排查时先确认连接的服务，再确认字节到了哪一步。</p>
+<span id="more"></span>
+
+<h2 id="快速对照"><a href="#快速对照" class="headerlink" title="快速对照"></a>快速对照</h2><table>
+<thead>
+<tr>
+<th>协议</th>
+<th>常见端口</th>
+<th>认证方式示例</th>
+<th>如何指定目的地</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FTP</td>
+<td>TCP 21（控制连接）</td>
+<td><code>USER</code> / <code>PASS</code></td>
+<td>FTP 服务可见的目录和文件名，例如 <code>/incoming/scan.pdf</code></td>
+</tr>
+<tr>
+<td>SMB</td>
+<td>TCP 445（直连）</td>
+<td>SMB 会话认证，还需共享和文件的写权限</td>
+<td>共享名和共享内路径，例如 <code>\\files.example.com\scans\scan.pdf</code></td>
+</tr>
+<tr>
+<td>SMTP</td>
+<td>TCP 25（中继）、587（通常用 STARTTLS）、465（连接建立后立即使用 TLS）</td>
+<td>邮件提交常用 <code>SMTP AUTH</code></td>
+<td>连接到邮件提交或中继服务，<code>RCPT TO</code> 指定投递地址</td>
+</tr>
+<tr>
+<td>HTTP/HTTPS</td>
+<td>80 / 443</td>
+<td>接口约定，例如 Bearer Token 或 Cookie</td>
+<td>HTTP 方法和 API 路径，例如 <code>POST https://api.example.com/scans</code></td>
+</tr>
+</tbody></table>
+<p><strong>主机名和端口用于找到服务入口。</strong> 协议规定双方如何交换消息，认证用于确认身份，服务还会检查操作权限。FTP 和 SMB 里的路径位于服务暴露的文件空间。HTTP 的 API 路径用于匹配接口，文件保存到哪里由后端决定。</p>
+<h2 id="文件字节怎样发送"><a href="#文件字节怎样发送" class="headerlink" title="文件字节怎样发送"></a>文件字节怎样发送</h2><h3 id="FTP-·-控制连接和数据连接"><a href="#FTP-·-控制连接和数据连接" class="headerlink" title="FTP · 控制连接和数据连接"></a>FTP · 控制连接和数据连接</h3><p>客户端先连 TCP 21，在控制连接上登录、发命令和收响应。以被动模式为例，客户端用 <code>PASV</code> 或 <code>EPSV</code> 取得数据连接所需的地址信息，再单独连接服务端的数据端口。二进制文件用 <code>TYPE I</code>，上传命令 <code>STOR</code> 在控制连接上发送，文件字节走数据连接。上传结束后，控制连接通常收到 <code>226</code>。因此，21 端口能登录时，若上传仍卡住，应检查被动模式的数据端口是否可达。</p>
+<h3 id="SMB-·-远程打开和写入文件"><a href="#SMB-·-远程打开和写入文件" class="headerlink" title="SMB · 远程打开和写入文件"></a>SMB · 远程打开和写入文件</h3><p>客户端协商协议版本并建立认证会话，再用 <code>TREE_CONNECT</code> 连接共享。通过 <code>CREATE</code> 打开或创建文件后，服务端返回文件句柄。后续 <code>WRITE</code> 请求携带句柄、写入偏移量和文件字节，写完用 <code>CLOSE</code> 关闭。应用里看到的「复制到共享目录」，在网络上是这一组远程文件操作。</p>
+<h3 id="SMTP-·-把文件封装成邮件附件"><a href="#SMTP-·-把文件封装成邮件附件" class="headerlink" title="SMTP · 把文件封装成邮件附件"></a>SMTP · 把文件封装成邮件附件</h3><p><code>MAIL FROM</code> 和 <code>RCPT TO</code> 设置邮件信封，<code>DATA</code> 阶段发送邮件头和正文。PDF 等二进制文件通常作为 MIME 附件，用 Base64 编码后随邮件发送。邮件内容发完后收到 <code>250</code>，表示当前 SMTP 服务器接收了这封邮件。最终投递到邮箱是后续阶段。</p>
+<h3 id="HTTP-·-把文件放进请求体"><a href="#HTTP-·-把文件放进请求体" class="headerlink" title="HTTP · 把文件放进请求体"></a>HTTP · 把文件放进请求体</h3><p>上传接口常用 <code>POST</code> 和 <code>multipart/form-data</code>。请求体里的文件、批次号等字段由分隔符划开。接口也可以约定一个只包含文件原始字节的请求体。HTTP/1.1 和 HTTP/2 使用 TCP，HTTP/3 使用基于 UDP 的 QUIC。后端按方法和路径进入对应接口，然后决定如何保存文件、是否创建处理任务。</p>
+<h2 id="传输成功后，怎样确认开始批改？"><a href="#传输成功后，怎样确认开始批改？" class="headerlink" title="传输成功后，怎样确认开始批改？"></a>传输成功后，怎样确认开始批改？</h2><p>在 TCP 层，<code>ACK</code> 表示对端 TCP 已确认收到对应字节。FTP 的 <code>226</code>、SMB 的写入响应、SMTP 的 <code>250</code> 和 HTTP 的状态码则用于报告各自协议里的操作结果。识别和批改的进度要从业务系统查询。</p>
+<p>以异步 HTTP 接口为例，上传请求可能返回 <code>202 Accepted</code>，并在响应体里提供任务编号。此时请求已经被接受，处理进度要用任务编号查询。联调时依次确认<strong>文件完整接收、任务创建、任务进入识别或批改阶段</strong>。</p>
+<h3 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h3><ul>
+<li><a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc9293.html">TCP · RFC 9293</a> · <a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc959.html">FTP · RFC 959</a> · <a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc2428.html">FTP 扩展 · RFC 2428</a></li>
+<li><a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2/6eaf6e75-9c23-4eda-be99-c9223c60b181">SMB 2/3 消息规范</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc5321.html">SMTP · RFC 5321</a> · <a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc8314.html">邮件提交与 TLS · RFC 8314</a> · <a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc2045.html">MIME 编码 · RFC 2045</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc9110.html">HTTP 语义 · RFC 9110</a> · <a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc7578.html">表单上传 · RFC 7578</a> · <a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc9114.html">HTTP/3 · RFC 9114</a></li>
+</ul>
+
+    </div>
+    
+    
+    
+    
+    
+    
+    
+</div>
+
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy; 2026 Made by
+            <a target="_blank" rel="noopener" href="https://github.com/dinhkarate">dinhkarate</a>
+            from <a target="_blank" rel="noopener" href="https://thatnghiep.dev">thatnghiep.dev</a>
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a> |
+            <a target="_blank" rel="noopener" href="https://github.com/thatnghiep-dev/hexo-theme-loststar">LostStar Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <script src="/js/main.js"></script>
+    
+    
+
+
+
+
+    
+</body>
+</html>
