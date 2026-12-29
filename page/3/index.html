@@ -306,6 +306,126 @@ mjx-container[display="true"] + br {
         
 
 
+<div class="post" data-category="数据结构" style="--tx-post-bg:#fffdfa;--tx-post-text:#1e3e3f;--tx-cat-bg:#eef2f7;--tx-cat-text:#4f6370">
+    <h2 class="post-title" @click="togglePost($event)" data-post-path="/Data-Structures/Segment-Tree/">
+        线段树
+        <span class="expand-icon"><i class="fa-solid fa-chevron-down fa-fw"></i></span>
+    </h2>
+    <div class="category-and-date">
+        
+        
+        <span class="category">
+            <a href="/categories/Data-Structures/" style="color:#4f6370">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                数据结构
+            </a>
+        </span>
+        
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/5/25
+        </span>
+        
+        
+    </div>
+    <div class="post-collapsible">
+        <div class="description">
+        <div class="content" v-pre>
+            
+            <pre><code class="language-cpp">template&lt;typename T&gt;
+class SegTree {
+public:
+    explicit SegTree(int n) : n(n), tree(4 * n), lazy(4 * n) {}
+    // 建树（可选，初始全0时可省略）
+    void build(const std::vector&lt;T&gt;&amp; arr) {
+        std::function&lt;void(int, int, int)&gt; dfs = [&amp;](int u, int l, int r) {
+            if (l == r) { tree[u] = arr[l - 1]; return; }
+            int m = (l + r) / 2;
+            dfs(u * 2, l, m);
+            dfs(u * 2 + 1, m + 1, r);
+            pull(u);
+        };
+        dfs(1, 1, n);
+    }
+    // 区间 [ql, qr] 增加 val
+    void add(int ql, int qr, T val) {
+        add(1, 1, n, ql, qr, val);
+    }
+    // 区间求和 [ql, qr]
+    T sum(int ql, int qr) {
+        return query(1, 1, n, ql, qr);
+    }
+    
+private:
+    int n;
+    std::vector&lt;T&gt; tree, lazy;
+    void pull(int u) { tree[u] = tree[u * 2] + tree[u * 2 + 1]; }
+    void push(int u, int l, int r) {
+        if (lazy[u] != 0 &amp;&amp; l != r) {
+            int m = (l + r) / 2;
+            // 下传标记到左右儿子
+            apply(u * 2, l, m, lazy[u]);
+            apply(u * 2 + 1, m + 1, r, lazy[u]);
+            lazy[u] = 0;
+        }
+    }
+    void apply(int u, int l, int r, T val) {
+        lazy[u] += val;
+        tree[u] += val * (r - l + 1);
+    }
+    void add(int u, int l, int r, int ql, int qr, T val) {
+        if (ql &lt;= l &amp;&amp; r &lt;= qr) {
+            apply(u, l, r, val);
+            return;
+        }
+        push(u, l, r);
+        int m = (l + r) / 2;
+        if (ql &lt;= m) add(u * 2, l, m, ql, qr, val);
+        if (qr &gt; m)  add(u * 2 + 1, m + 1, r, ql, qr, val);
+        pull(u);
+    }
+    T query(int u, int l, int r, int ql, int qr) {
+        if (ql &lt;= l &amp;&amp; r &lt;= qr) return tree[u];
+        push(u, l, r);
+        int m = (l + r) / 2;
+        T res = 0;
+        if (ql &lt;= m) res += query(u * 2, l, m, ql, qr);
+        if (qr &gt; m)  res += query(u * 2 + 1, m + 1, r, ql, qr);
+        return res;
+    }
+};
+</code></pre>
+
+            
+        </div>
+    </div>
+    <div class="post-tags">
+        
+        <span class="icon">
+            <i class="fa-solid fa-tags fa-fw"></i>
+        </span>
+        
+        
+        
+        <span class="tag">
+             <a href="/tags/%E5%88%86%E6%B2%BB/" style="color:#4f6370">分治</a>
+        </span>
+        
+        
+        <span class="tag">
+             <a href="/tags/%E5%8C%BA%E9%97%B4%E7%BB%B4%E6%8A%A4/" style="color:#4f6370">区间维护</a>
+        </span>
+        
+    </div>
+    <a href="/Data-Structures/Segment-Tree/" class="go-post" style="background:#eef2f7;color:#4f6370">查看更多</a>
+    </div>
+</div>
+
+
 <div class="post" data-category="头文件" style="--tx-post-bg:#fffdfa;--tx-post-text:#1e3e3f;--tx-cat-bg:#eef2f7;--tx-cat-text:#4f6370">
     <h2 class="post-title" @click="togglePost($event)" data-post-path="/%E5%A4%B4%E6%96%87%E4%BB%B6/CPP-Main/">
         cpp竞赛头文件

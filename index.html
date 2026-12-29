@@ -306,6 +306,69 @@ mjx-container[display="true"] + br {
         
 
 
+<div class="post" data-category="自然语言处理" style="--tx-post-bg:#fffdfa;--tx-post-text:#1e3e3f;--tx-cat-bg:#eef2f7;--tx-cat-text:#4f6370">
+    <h2 class="post-title" @click="togglePost($event)" data-post-path="/%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/nlp-from-token-to-attention/">
+        从词袋到多头注意力：把 NLP 里容易混淆的概念算一遍
+        <span class="expand-icon"><i class="fa-solid fa-chevron-down fa-fw"></i></span>
+    </h2>
+    <div class="category-and-date">
+        
+        
+        <span class="category">
+            <a href="/categories/%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/" style="color:#4f6370">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                自然语言处理
+            </a>
+        </span>
+        
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/12/29
+        </span>
+        
+        
+    </div>
+    <div class="post-collapsible">
+        <div class="description">
+        <div class="content" v-pre>
+            
+            <p>用分词歧义、一次梯度更新和一个三词注意力算例，串起文本表示、序列模型、注意力与解码。</p>
+
+            
+        </div>
+    </div>
+    <div class="post-tags">
+        
+        <span class="icon">
+            <i class="fa-solid fa-tags fa-fw"></i>
+        </span>
+        
+        
+        
+        <span class="tag">
+             <a href="/tags/NLP/" style="color:#4f6370">NLP</a>
+        </span>
+        
+        
+        <span class="tag">
+             <a href="/tags/Transformer/" style="color:#4f6370">Transformer</a>
+        </span>
+        
+        
+        <span class="tag">
+             <a href="/tags/PyTorch/" style="color:#4f6370">PyTorch</a>
+        </span>
+        
+    </div>
+    <a href="/%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/nlp-from-token-to-attention/" class="go-post" style="background:#eef2f7;color:#4f6370">查看更多</a>
+    </div>
+</div>
+
+
 <div class="post" data-category="Linux" style="--tx-post-bg:#fffdfa;--tx-post-text:#1e3e3f;--tx-cat-bg:#eef2f7;--tx-cat-text:#4f6370">
     <h2 class="post-title" @click="togglePost($event)" data-post-path="/Linux/instabox-remote-development/">
         第一次用云端开发机，先记住那个斜杠
@@ -980,70 +1043,6 @@ $ ls
         
     </div>
     <a href="/String/Prefix-Function/" class="go-post" style="background:#eef2f7;color:#4f6370">查看更多</a>
-    </div>
-</div>
-
-
-<div class="post" data-category="字符串" style="--tx-post-bg:#fffdfa;--tx-post-text:#1e3e3f;--tx-cat-bg:#eef2f7;--tx-cat-text:#4f6370">
-    <h2 class="post-title" @click="togglePost($event)" data-post-path="/String/Trie/">
-        字典树 (Trie)
-        <span class="expand-icon"><i class="fa-solid fa-chevron-down fa-fw"></i></span>
-    </h2>
-    <div class="category-and-date">
-        
-        
-        <span class="category">
-            <a href="/categories/String/" style="color:#4f6370">
-                <span class="icon">
-                    <i class="fa-solid fa-bookmark fa-fw"></i>
-                </span>
-                字符串
-            </a>
-        </span>
-        
-        <span class="date">
-            <span class="icon">
-                <i class="fa-solid fa-calendar fa-fw"></i>
-            </span>
-            2026/10/10
-        </span>
-        
-        
-    </div>
-    <div class="post-collapsible">
-        <div class="description">
-        <div class="content" v-pre>
-            
-            <h1 id="字典树-Trie"><a href="#字典树-Trie" class="headerlink" title="字典树 (Trie)"></a>字典树 (Trie)</h1><p>字典树（Trie） 是一种利用字符串公共前缀共享存储空间的树形数据结构。每条边代表一个字符，从根节点到某个节点的路径表示一个前缀，通过终止标记区分完整字符串与普通前缀。<br>算法流程</p>
-<ul>
-<li>初始化：创建根节点，每个节点维护字符对应的子节点及终止标记。</li>
-<li>插入：从根节点开始，依次遍历字符串的每个字符；若对应子节点不存在，则创建新节点，否则沿已有节点继续向下。遍历结束后标记字符串结尾。</li>
-<li>查询：从根节点开始，依次沿对应字符的边向下查找。若中途不存在对应子节点，则查询失败；若遍历结束，则根据终止标记判断字符串是否存在。</li>
-<li>核心思想：公共前缀共享节点，逐字符沿树转移。</li>
-</ul>
-<h2 id="OI-Wiki-Trie"><a href="#OI-Wiki-Trie" class="headerlink" title="OI Wiki - Trie"></a><a target="_blank" rel="noopener" href="https://oi-wiki.org/string/trie/">OI Wiki - Trie</a></h2>
-            
-        </div>
-    </div>
-    <div class="post-tags">
-        
-        <span class="icon">
-            <i class="fa-solid fa-tags fa-fw"></i>
-        </span>
-        
-        
-        
-        <span class="tag">
-             <a href="/tags/%E6%A0%91%E5%BD%A2%E7%BB%93%E6%9E%84/" style="color:#4f6370">树形结构</a>
-        </span>
-        
-        
-        <span class="tag">
-             <a href="/tags/%E5%AD%97%E7%AC%A6%E4%B8%B2/" style="color:#4f6370">字符串</a>
-        </span>
-        
-    </div>
-    <a href="/String/Trie/" class="go-post" style="background:#eef2f7;color:#4f6370">查看更多</a>
     </div>
 </div>
 
