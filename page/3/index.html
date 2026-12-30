@@ -306,6 +306,194 @@ mjx-container[display="true"] + br {
         
 
 
+<div class="post" data-category="数学" style="--tx-post-bg:#fffdfa;--tx-post-text:#1e3e3f;--tx-cat-bg:#eef2f7;--tx-cat-text:#4f6370">
+    <h2 class="post-title" @click="togglePost($event)" data-post-path="/Math/Modular-Integer/">
+        自动取模类
+        <span class="expand-icon"><i class="fa-solid fa-chevron-down fa-fw"></i></span>
+    </h2>
+    <div class="category-and-date">
+        
+        
+        <span class="category">
+            <a href="/categories/Math/" style="color:#4f6370">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                数学
+            </a>
+        </span>
+        
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/5/25
+        </span>
+        
+        
+    </div>
+    <div class="post-collapsible">
+        <div class="description">
+        <div class="content" v-pre>
+            
+            <pre><code class="language-cpp">template &lt;typename T&gt;
+concept Can_bit = requires(T x) { x &gt;&gt;= 1; };
+template &lt;int MOD&gt;
+struct modint {
+    int val;
+    static int norm(const int&amp; x) { return x &lt; 0 ? x + MOD : x; }
+    static constexpr int get_mod() { return MOD; }
+    modint inv() const {
+        assert(val);
+        int a = val, b = MOD, u = 1, v = 0, t;
+        while (b &gt; 0) t = a / b, swap(a -= t * b, b), swap(u -= t * v, v);
+        assert(b == 1);
+        return modint(u);
+    }
+    modint() : val(0) {}
+    modint(const int&amp; m) : val(norm(m)) {}
+    modint(const long long&amp; m) : val(norm(m % MOD)) {}
+    modint operator-() const { return modint(norm(-val)); }
+    bool operator==(const modint&amp; o) { return val == o.val; }
+    bool operator&lt;(const modint&amp; o) { return val &lt; o.val; }
+    modint&amp; operator+=(const modint&amp; o) { return val = (1ll * val + o.val) % MOD, *this; }
+    modint&amp; operator-=(const modint&amp; o) { return val = norm(1ll * val - o.val), *this; }
+    modint&amp; operator*=(const modint&amp; o) { return val = static_cast&lt;int&gt;(1ll * val * o.val % MOD), *this; }
+    modint&amp; operator/=(const modint&amp; o) { return *this *= o.inv(); }
+    modint&amp; operator^=(const modint&amp; o) { return val ^= o.val, *this; }
+    modint&amp; operator&gt;&gt;=(const modint&amp; o) { return val &gt;&gt;= o.val, *this; }
+    modint&amp; operator&lt;&lt;=(const modint&amp; o) { return val &lt;&lt;= o.val, *this; }
+    modint operator-(const modint&amp; o) const { return modint(*this) -= o; }
+    modint operator+(const modint&amp; o) const { return modint(*this) += o; }
+    modint operator*(const modint&amp; o) const { return modint(*this) *= o; }
+    modint operator/(const modint&amp; o) const { return modint(*this) /= o; }
+    modint operator^(const modint&amp; o) const { return modint(*this) ^= o; }
+    modint operator&gt;&gt;(const modint&amp; o) const { return modint(*this) &gt;&gt;= o; }
+    modint operator&lt;&lt;(const modint&amp; o) const { return modint(*this) &lt;&lt;= o; }
+    friend std::istream&amp; operator&gt;&gt;(std::istream&amp; is, modint&amp; a) {
+        long long v;
+        return is &gt;&gt; v, a.val = norm(v % MOD), is;
+    }
+    friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; os, const modint&amp; a) { return os &lt;&lt; a.val; }
+    friend std::string tostring(const modint&amp; a) { return std::to_string(a.val); }
+    template &lt;Can_bit T&gt;
+    friend modint qpow(const modint&amp; a, const T&amp; b) {
+        assert(b &gt;= 0);
+        modint x = a, res = 1;
+        for (T p = b; p; x *= x, p &gt;&gt;= 1)
+            if (p &amp; 1) res *= x;
+        return res;
+    }
+};
+using M107 = modint&lt;1000000007&gt;;
+using M998 = modint&lt;998244353&gt;;
+
+using Mint = M107;
+// constexpr mod = ...;
+// using Mint = modint&lt;mod&gt;;
+struct Fact {
+    std::vector&lt;Mint&gt; fact, factinv;
+    const int n;
+    Fact(const int&amp; _n) : n(_n), fact(_n + 1, Mint(1)), factinv(_n + 1) {
+        for (int i = 1; i &lt;= n; ++i) fact[i] = fact[i - 1] * i;
+        factinv[n] = fact[n].inv();
+        for (int i = n; i; --i) factinv[i - 1] = factinv[i] * i;
+    }
+    Mint C(const int&amp; n, const int&amp; k) {
+        if (n &lt; 0 || k &lt; 0 || n &lt; k) return 0;
+        return fact[n] * factinv[k] * factinv[n - k];
+    }
+    Mint A(const int&amp; n, const int&amp; k) {
+        if (n &lt; 0 || k &lt; 0 || n &lt; k) return 0;
+        return fact[n] * factinv[n - k];
+    }
+};
+</code></pre>
+
+            
+        </div>
+    </div>
+    <div class="post-tags">
+        
+        <span class="icon">
+            <i class="fa-solid fa-tags fa-fw"></i>
+        </span>
+        
+        
+        
+        <span class="tag">
+             <a href="/tags/%E6%A8%A1%E6%B3%95/" style="color:#4f6370">模法</a>
+        </span>
+        
+        
+        <span class="tag">
+             <a href="/tags/%E8%87%AA%E5%8A%A8%E9%A9%B1%E9%AD%94/" style="color:#4f6370">自动驱魔</a>
+        </span>
+        
+    </div>
+    <a href="/Math/Modular-Integer/" class="go-post" style="background:#eef2f7;color:#4f6370">查看更多</a>
+    </div>
+</div>
+
+
+<div class="post" data-category="数据结构" style="--tx-post-bg:#fffdfa;--tx-post-text:#1e3e3f;--tx-cat-bg:#eef2f7;--tx-cat-text:#4f6370">
+    <h2 class="post-title" @click="togglePost($event)" data-post-path="/Data-Structures/ODT/">
+        珂朵莉树
+        <span class="expand-icon"><i class="fa-solid fa-chevron-down fa-fw"></i></span>
+    </h2>
+    <div class="category-and-date">
+        
+        
+        <span class="category">
+            <a href="/categories/Data-Structures/" style="color:#4f6370">
+                <span class="icon">
+                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                </span>
+                数据结构
+            </a>
+        </span>
+        
+        <span class="date">
+            <span class="icon">
+                <i class="fa-solid fa-calendar fa-fw"></i>
+            </span>
+            2026/5/25
+        </span>
+        
+        
+    </div>
+    <div class="post-collapsible">
+        <div class="description">
+        <div class="content" v-pre>
+            
+            <h1 id="末日时在做什么？有没有空？可以来拯救吗？"><a href="#末日时在做什么？有没有空？可以来拯救吗？" class="headerlink" title="末日时在做什么？有没有空？可以来拯救吗？"></a>末日时在做什么？有没有空？可以来拯救吗？</h1><h2 id="珂朵莉树（Chtholly-Tree），又名老司机树-ODT（Old-Driver-Tree）．起源自-CF896C．"><a href="#珂朵莉树（Chtholly-Tree），又名老司机树-ODT（Old-Driver-Tree）．起源自-CF896C．" class="headerlink" title="珂朵莉树（Chtholly Tree），又名老司机树 ODT（Old Driver Tree）．起源自 CF896C．"></a>珂朵莉树（Chtholly Tree），又名老司机树 ODT（Old Driver Tree）．起源自 <a target="_blank" rel="noopener" href="https://codeforces.com/problemset/problem/896/C">CF896C</a>．</h2><p>珂朵莉树指代的是一种「使用平衡树或链表维护颜色段均摊」的技巧，核心思想是将值相同的一段区间合并成一个结点处理．相较于传统的线段树等数据结构，对于含有区间覆盖的操作的问题，珂朵莉树可以更加方便地维护每个被覆盖区间的值．</p>
+<h2 id="OI-Wiki-珂朵莉树"><a href="#OI-Wiki-珂朵莉树" class="headerlink" title="OI Wiki - 珂朵莉树"></a><a target="_blank" rel="noopener" href="https://oi-wiki.org/misc/odt/">OI Wiki - 珂朵莉树</a></h2><h2 id="相关视频"><a href="#相关视频" class="headerlink" title="相关视频"></a><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1TD92BVEAz/?spm_id_from=333.337.search-card.all.click">相关视频</a></h2>
+            
+        </div>
+    </div>
+    <div class="post-tags">
+        
+        <span class="icon">
+            <i class="fa-solid fa-tags fa-fw"></i>
+        </span>
+        
+        
+        
+        <span class="tag">
+             <a href="/tags/ODT/" style="color:#4f6370">ODT</a>
+        </span>
+        
+        
+        <span class="tag">
+             <a href="/tags/%E9%A2%9C%E8%89%B2%E6%AE%B5%E5%9D%87%E6%91%8A/" style="color:#4f6370">颜色段均摊</a>
+        </span>
+        
+    </div>
+    <a href="/Data-Structures/ODT/" class="go-post" style="background:#eef2f7;color:#4f6370">查看更多</a>
+    </div>
+</div>
+
+
 <div class="post" data-category="数据结构" style="--tx-post-bg:#fffdfa;--tx-post-text:#1e3e3f;--tx-cat-bg:#eef2f7;--tx-cat-text:#4f6370">
     <h2 class="post-title" @click="togglePost($event)" data-post-path="/Data-Structures/Segment-Tree/">
         线段树

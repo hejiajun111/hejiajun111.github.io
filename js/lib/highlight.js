@@ -14,13 +14,10 @@ mixins.highlight = {
             let codes = document.querySelectorAll("pre");
             for (let i of codes) {
                 let code = i.textContent;
-                let language = [...i.classList, ...i.firstChild.classList][0] || "plaintext";
-                let highlighted;
-                try {
-                    highlighted = hljs.highlight(code, { language }).value;
-                } catch {
-                    highlighted = code;
-                }
+                const classes = [...i.classList, ...(i.firstElementChild?.classList || [])];
+                const name = (classes.find(c => c.startsWith("language-")) || classes[0] || "").replace(/^language-/, "");
+                const language = /^[\w+-]+$/.test(name) && hljs.getLanguage(name) ? name : "plaintext";
+                const highlighted = hljs.highlight(code, { language }).value;
                 i.innerHTML = `
                 <div class="code-content hljs">${highlighted}</div>
                 <div class="language">${language}</div>
